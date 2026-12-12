@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReFlow — Demonstração MVP</title>
+  <style>
+    :root {
+      --bg-app: #eef5f1;
+      --bg-card: #ffffff;
+      --bg-muted: #f7faf8;
+      --border: #d5e2da;
+      --border-strong: #baccc1;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --mkt-header: #0f3d3e;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --red-text: #b91c1c;
+      --red-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* BARRA SUPERIOR */
+    .navbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .navbar-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #059669, #0f766e);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #064e3b;
+      letter-spacing: -0.02em;
+    }
+
+    .switcher {
+      display: inline-flex;
+      background-color: #edf2ef;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .switcher-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switcher-btn.active {
+      background-color: #ffffff;
+      color: #064e3b;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .badge-pill {
+      background-color: var(--emerald);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    /* SEGUNDA BARRA: SELETORES DE CONTA (VENDEDOR E ORGANIZAÇÃO) */
+    .account-bar {
+      background-color: #f7faf8;
+      border-top: 1px solid var(--border);
+    }
+
+    .account-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 9px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .account-selector-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .selector-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .account-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .account-pill-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .account-pill-btn:hover {
+      border-color: var(--emerald);
+    }
+
+    .account-pill-btn.active {
+      background-color: #064e3b;
+      border-color: #064e3b;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #ffffff;
+      border: 1px solid var(--emerald);
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--emerald-dark);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-reject {
+      background-color: #ffffff;
+      color: var(--red-text);
+      border: 1px solid #fecaca;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-reject:hover {
+      background-color: var(--red-bg);
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Barra de Instrução + 3 Contadores */
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .info-banner {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-banner-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-dark);
+      margin-bottom: 6px;
+    }
+
+    .info-banner-text {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .metrics-grid {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      overflow: hidden;
+    }
+
+    .metric-box {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .metric-box:last-child {
+      border-right: none;
+    }
+
+    .metric-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-number {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #064e3b;
+      margin-top: 2px;
+    }
+
+    /* GALERIA DE FOTOS DO PRODUTO */
+    .gallery-container {
+      background-color: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-stage {
+      position: relative;
+      height: 150px;
+      overflow: hidden;
+    }
+
+    .gallery-main-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ong-gallery-card .gallery-main-img {
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .ong-gallery-card .gallery-main-img:hover {
+      transform: scale(1.03);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .gallery-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      z-index: 2;
+    }
+
+    .gallery-nav-btn:hover {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .gallery-nav-prev { left: 8px; }
+    .gallery-nav-next { right: 8px; }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .gallery-thumbs {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      background-color: #ffffff;
+      border-top: 1px solid #edf2f7;
+    }
+
+    .thumb-btn {
+      flex: 1;
+      height: 36px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      overflow: hidden;
+      opacity: 0.65;
+      transition: all 0.15s;
+      background: none;
+    }
+
+    .thumb-btn:hover {
+      opacity: 0.9;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--emerald);
+      opacity: 1;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* LIGHTBOX (AMPLIAÇÃO DE FOTOGRAFIA NAS ONGs) */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-dialog {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 860px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-topbar {
+      padding: 14px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .lightbox-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      background: #0f172a;
+      height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-arrow:hover {
+      background: #059669;
+      border-color: #059669;
+    }
+
+    .lightbox-arrow.prev { left: 16px; }
+    .lightbox-arrow.next { right: 16px; }
+
+    .lightbox-bottom {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-thumbs-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .lightbox-thumb {
+      width: 78px;
+      height: 48px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      padding: 0;
+      opacity: 0.6;
+      background: none;
+    }
+
+    .lightbox-thumb.active {
+      border-color: var(--emerald);
+      opacity: 1;
+    }
+
+    .lightbox-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ÁREA PRIVADA DO VENDEDOR */
+    .marketplace-shell {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .mkt-top-strip {
+      background-color: var(--mkt-header);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .mkt-site-logo {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .mkt-site-logo span {
+      font-weight: 400;
+      opacity: 0.82;
+      font-size: 0.85rem;
+      margin-left: 8px;
+    }
+
+    .seller-profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+    }
+
+    .seller-profile-chip a {
+      color: #a7f3d0;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .seller-profile-chip a:hover {
+      text-decoration: underline;
+    }
+
+    .mkt-subbar {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background-color: #fafcfb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .mkt-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mkt-tab {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mkt-tab.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+    }
+
+    /* GRELHA DE PRODUTOS DO VENDEDOR SELECIONADO */
+    .cards-grid {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .ad-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ad-card.stalled {
+      border: 2px solid #f59e0b;
+    }
+
+    .ad-status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1f2937;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .ad-status-pill.parado {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .ad-status-pill.pendente {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .ad-status-pill.aceite {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .ad-content {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ad-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .ad-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .ad-stats {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .ad-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .ad-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .ad-meta-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* NOTIFICAÇÃO REFLOW */
+    .reflow-notif {
+      background-color: var(--amber-bg);
+      border-top: 1px solid var(--amber-border);
+      padding: 14px 16px;
+    }
+
+    .reflow-notif-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .reflow-tag {
+      background-color: var(--emerald);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .reflow-notif-question {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--amber-text);
+    }
+
+    .reflow-notif-desc {
+      font-size: 0.8rem;
+      color: #78350f;
+      margin-bottom: 10px;
+    }
+
+    .reflow-refused {
+      font-size: 0.78rem;
+      color: var(--red-text);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .reflow-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #d97706;
+      background-color: #ffffff;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .ad-state-box {
+      background-color: var(--emerald-soft);
+      border-top: 1px solid var(--emerald-border);
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #065f46;
+    }
+
+    .code-chip {
+      display: inline-block;
+      margin-top: 4px;
+      background: #ffffff;
+      border: 1px solid var(--emerald);
+      color: #064e3b;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* PORTAL PRIVADO DA ONG SELECIONADA */
+    .ong-shell {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ong-top-strip {
+      background-color: #064e3b;
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ong-body-wrap {
+      padding: 22px;
+    }
+
+    .ong-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background-color: #fafcfb;
+      display: grid;
+      grid-template-columns: 230px 1.45fr 1fr 185px;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .ong-gallery-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      align-self: start;
+    }
+
+    .ong-gallery-card .gallery-stage {
+      height: 145px;
+    }
+
+    .ong-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .broadcast-badge {
+      display: inline-block;
+      background-color: #e0f2fe;
+      color: #075985;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .ong-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .ong-col-seller .ong-specs {
+      flex: 1;
+      align-content: center;
+      margin-top: 0;
+    }
+
+    /* COLUNA DE BOTÕES ALINHADOS EM CADA PEDIDO DA ONG */
+    .ong-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      gap: 10px;
+      border-left: 1px solid var(--border);
+      padding-left: 18px;
+    }
+
+    .ong-actions button {
+      width: 100%;
+      text-align: center;
+    }
+
+    .ong-actions .ad-state-box {
+      width: 100%;
+      text-align: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      background: var(--bg-muted);
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+    }
+
+    @media (max-width: 1120px) {
+      .ong-item {
+        grid-template-columns: 230px 1fr;
+      }
+      .ong-col-seller {
+        grid-column: 1 / -1;
+      }
+      .ong-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 14px;
+      }
+      .ong-actions button {
+        width: auto;
+        min-width: 170px;
+      }
+      .ong-actions .ad-state-box {
+        width: auto;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .navbar-top { flex-wrap: wrap; }
+      .summary-row { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .ong-item { grid-template-columns: 1fr; }
+      .ong-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .ong-actions button {
+        width: 100%;
+      }
+      .lightbox-stage { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="navbar">
+    <div class="navbar-top">
+      <div class="brand-group">
+        <div class="brand-mark">R</div>
+        <span class="brand-title">ReFlow</span>
+      </div>
+
+      <nav class="switcher" aria-label="Alternar tipo de vista">
+        <button id="btn-vista-vendedor" class="switcher-btn active" onclick="trocarVista('vendedor')">
+          Vista Vendedor
+        </button>
+        <button id="btn-vista-ong" class="switcher-btn" onclick="trocarVista('ong')">
+          Vista Organização <span id="pill-pendentes" class="badge-pill">0</span>
+        </button>
+      </nav>
+
+      <div class="controls-group">
+        <button class="btn-emerald" onclick="acaoAvancarTempo()">Simular passagem do tempo (+30 dias)</button>
+        <button class="btn-outline" onclick="acaoRepor()">Repor</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE ESCOLHA DE VENDEDOR E DE ORGANIZAÇÃO -->
+    <div class="account-bar">
+      <div class="account-bar-inner">
+        <div class="account-selector-group">
+          <span class="selector-label">Escolher Vendedor:</span>
+          <div id="botoes-vendedores" class="account-pills"></div>
+        </div>
+
+        <div class="account-selector-group">
+          <span class="selector-label">Escolher Organização:</span>
+          <div id="botoes-ongs" class="account-pills"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- FAIXA DE ESTADO + 3 CONTADORES -->
+    <section class="summary-row">
+      <div class="info-banner">
+        <div class="info-banner-kicker">Estado da Demonstração</div>
+        <div id="texto-estado" class="info-banner-text">
+          A mostrar a conta privada de Mariana Costa (5 artigos à venda, de um total de 15 no sistema). Usa "Simular passagem do tempo" para ativar as notificações.
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-title">Artigos</span>
+          <span id="stat-artigos" class="metric-number">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-title">ONGs</span>
+          <span id="stat-ongs" class="metric-number">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-title">kg evitados</span>
+          <span id="stat-kg" class="metric-number">0.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 1: CONTA PRIVADA DE UM SÓ VENDEDOR -->
+    <section id="secao-vendedor" class="marketplace-shell">
+      <div class="mkt-top-strip">
+        <div class="mkt-site-logo">MercadoCircular <span>Os Meus Anúncios</span></div>
+        <div id="cabecalho-vendedor" class="seller-profile-chip"></div>
+      </div>
+
+      <div class="mkt-subbar">
+        <div class="mkt-tabs">
+          <button id="filtro-mkt-todos" class="mkt-tab active" onclick="filtrarMarketplace('todos')">Todos os meus artigos</button>
+          <button id="filtro-mkt-parados" class="mkt-tab" onclick="filtrarMarketplace('parado')">Parados +60 dias</button>
+          <button id="filtro-mkt-doados" class="mkt-tab" onclick="filtrarMarketplace('doados')">Em processo de doação</button>
+        </div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">
+          Se não escolheres uma ONG, o pedido fica visível para todas as organizações parceiras
+        </span>
+      </div>
+
+      <div id="grelha-anuncios" class="cards-grid"></div>
+    </section>
+
+    <!-- VISTA 2: PORTAL PRIVADO DE UMA SÓ ORGANIZAÇÃO -->
+    <section id="secao-ong" class="ong-shell" style="display: none;">
+      <div class="ong-top-strip">
+        <div>
+          <strong id="titulo-ong-ativa" style="font-size: 1.05rem;">Centro Social do Bairro Alto</strong>
+          <div id="subtitulo-ong-ativa" style="font-size: 0.82rem; opacity: 0.85;">Área exclusiva da organização</div>
+        </div>
+        <span style="font-size: 0.8rem; background: rgba(255,255,255,0.14); padding: 5px 12px; border-radius: 6px;">
+          Portal Privado ONG — Clica nas fotos para ampliar
+        </span>
+      </div>
+
+      <div class="ong-body-wrap">
+        <div id="lista-ong"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LIGHTBOX PARA AMPLIAR FOTOGRAFIAS NAS ONGs -->
+  <div id="lightbox-modal" class="lightbox-overlay" onclick="clicarForaLightbox(event)">
+    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-titulo">
+      <div class="lightbox-topbar">
+        <div>
+          <div id="lightbox-titulo" class="lightbox-title"></div>
+          <div id="lightbox-subtitulo" class="lightbox-sub"></div>
+        </div>
+        <button type="button" class="btn-outline" onclick="fecharLightbox()">Fechar (Esc)</button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-arrow prev" onclick="navegarLightbox(-1)" title="Fotografia anterior">&#8249;</button>
+        <img id="lightbox-img" src="" alt="Fotografia ampliada" />
+        <button type="button" class="lightbox-arrow next" onclick="navegarLightbox(1)" title="Fotografia seguinte">&#8250;</button>
+      </div>
+
+      <div class="lightbox-bottom">
+        <div id="lightbox-thumbs" class="lightbox-thumbs-row"></div>
+        <span id="lightbox-contador" style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="logicaReFlow.js"></script>
+  <script>
+    let vistaAtiva = "vendedor";
+    let vendedorAtivoId = 1;
+    let ongAtivaId = 1;
+    let filtroMkt = "todos";
+    let fotoAtivaPorArtigo = {};
+    let lightboxArtigoId = null;
+
+    function obterIndiceFoto(artigoId) {
+      return fotoAtivaPorArtigo[artigoId] || 0;
+    }
+
+    function selecionarFoto(artigoId, novoIndice) {
+      const artigo = artigos.find(a => a.id === artigoId);
+      if (!artigo || !artigo.fotos || artigo.fotos.length === 0) return;
+
+      const total = artigo.fotos.length;
+      const indiceFinal = ((novoIndice % total) + total) % total;
+      fotoAtivaPorArtigo[artigoId] = indiceFinal;
+
+      ["vendedor", "ong"].forEach(prefixo => {
+        const imgEl = document.getElementById(`img-${prefixo}-${artigoId}`);
+        if (imgEl) imgEl.src = artigo.fotos[indiceFinal];
+
+        const counterEl = document.getElementById(`counter-${prefixo}-${artigoId}`);
+        if (counterEl) counterEl.textContent = `${indiceFinal + 1} / ${total}`;
+
+        artigo.fotos.forEach((_, idx) => {
+          const thumbEl = document.getElementById(`thumb-${prefixo}-${artigoId}-${idx}`);
+          if (thumbEl) thumbEl.classList.toggle("active", idx === indiceFinal);
+        });
+      });
+
+      if (lightboxArtigoId === artigoId) {
+        atualizarConteudoLightbox();
+      }
+    }
+
+    /* FUNÇÕES DO LIGHTBOX (AMPLIAÇÃO DE FOTOS NO LADO DAS ONGs) */
+    function abrirLightbox(artigoId) {
+      lightboxArtigoId = artigoId;
+      atualizarConteudoLightbox();
+      document.getElementById("lightbox-modal").classList.add("open");
+    }
+
+    function fecharLightbox() {
+      lightboxArtigoId = null;
+      document.getElementById("lightbox-modal").classList.remove("open");
+    }
+
+    function clicarForaLightbox(evento) {
+      if (evento.target.id === "lightbox-modal") {
+        fecharLightbox();
+      }
+    }
+
+    function navegarLightbox(direcao) {
+      if (lightboxArtigoId === null) return;
+      const indiceAtual = obterIndiceFoto(lightboxArtigoId);
+      selecionarFoto(lightboxArtigoId, indiceAtual + direcao);
+    }
+
+    function atualizarConteudoLightbox() {
+      const artigo = artigos.find(a => a.id === lightboxArtigoId);
+      if (!artigo) return;
+
+      const idxAtivo = obterIndiceFoto(artigo.id);
+      const total = artigo.fotos.length;
+
+      document.getElementById("lightbox-titulo").textContent = artigo.titulo;
+      document.getElementById("lightbox-subtitulo").textContent =
+        `${artigo.categoria} · ${artigo.marca} · Estado: ${artigo.estadoConservacao}`;
+      document.getElementById("lightbox-img").src = artigo.fotos[idxAtivo];
+      document.getElementById("lightbox-contador").textContent = `Fotografia ${idxAtivo + 1} de ${total}`;
+
+      document.getElementById("lightbox-thumbs").innerHTML = artigo.fotos.map((url, idx) => `
+        <button
+          type="button"
+          class="lightbox-thumb ${idx === idxAtivo ? "active" : ""}"
+          onclick="selecionarFoto(${artigo.id}, ${idx})"
+          title="Ver foto ${idx + 1}"
+        >
+          <img src="${url}" alt="Miniatura ${idx + 1}" />
+        </button>
+      `).join("");
+    }
+
+    document.addEventListener("keydown", function (evento) {
+      if (lightboxArtigoId === null) return;
+      if (evento.key === "Escape") fecharLightbox();
+      if (evento.key === "ArrowLeft") navegarLightbox(-1);
+      if (evento.key === "ArrowRight") navegarLightbox(1);
+    });
+
+    function trocarVista(vista) {
+      vistaAtiva = vista;
+      document.getElementById("secao-vendedor").style.display = vista === "vendedor" ? "block" : "none";
+      document.getElementById("secao-ong").style.display = vista === "ong" ? "block" : "none";
+      document.getElementById("btn-vista-vendedor").classList.toggle("active", vista === "vendedor");
+      document.getElementById("btn-vista-ong").classList.toggle("active", vista === "ong");
+      desenharEcra();
+    }
+
+    function selecionarVendedor(id) {
+      vendedorAtivoId = id;
+      filtroMkt = "todos";
+      const v = vendedores.find(item => item.id === id);
+      definirAviso(`A visualizar a área privada de vendedor de ${v.nome} (${v.utilizador}).`);
+      trocarVista("vendedor");
+    }
+
+    function selecionarOng(id) {
+      ongAtivaId = id;
+      const o = ongs.find(item => item.id === id);
+      definirAviso(`A visualizar o portal privado de ${o.nome}. Clica em qualquer fotografia para ampliar.`);
+      trocarVista("ong");
+    }
+
+    function filtrarMarketplace(tipo) {
+      filtroMkt = tipo;
+      document.getElementById("filtro-mkt-todos").classList.toggle("active", tipo === "todos");
+      document.getElementById("filtro-mkt-parados").classList.toggle("active", tipo === "parado");
+      document.getElementById("filtro-mkt-doados").classList.toggle("active", tipo === "doados");
+      desenharEcra();
+    }
+
+    function definirAviso(msg) {
+      document.getElementById("texto-estado").textContent = msg;
+    }
+
+    function construirHtmlGaleria(artigo, prefixo, badgeHtml = "") {
+      const idxAtivo = obterIndiceFoto(artigo.id);
+      const total = artigo.fotos.length;
+      const isOng = prefixo === "ong";
+
+      const cliqueAmpliar = isOng ? `onclick="abrirLightbox(${artigo.id})"` : "";
+      const dicaZoom = isOng ? `<span class="zoom-hint">Ampliar</span>` : "";
+
+      const miniaturasHtml = artigo.fotos.map((url, idx) => `
+        <button
+          type="button"
+          id="thumb-${prefixo}-${artigo.id}-${idx}"
+          class="thumb-btn ${idx === idxAtivo ? "active" : ""}"
+          onclick="selecionarFoto(${artigo.id}, ${idx})"
+          title="Ver fotografia ${idx + 1}"
+        >
+          <img src="${url}" alt="Miniatura ${idx + 1}" />
+        </button>
+      `).join("");
+
+      return `
+        <div class="gallery-container">
+          <div class="gallery-stage">
+            <img
+              id="img-${prefixo}-${artigo.id}"
+              src="${artigo.fotos[idxAtivo]}"
+              alt="${artigo.titulo}"
+              class="gallery-main-img"
+              ${cliqueAmpliar}
+              title="${isOng ? "Clica para ampliar a fotografia" : ""}"
+            />
+            ${dicaZoom}
+            ${badgeHtml}
+            <button type="button" class="gallery-nav-btn gallery-nav-prev" onclick="selecionarFoto(${artigo.id}, obterIndiceFoto(${artigo.id}) - 1)" title="Foto anterior">&#8249;</button>
+            <button type="button" class="gallery-nav-btn gallery-nav-next" onclick="selecionarFoto(${artigo.id}, obterIndiceFoto(${artigo.id}) + 1)" title="Foto seguinte">&#8250;</button>
+            <span id="counter-${prefixo}-${artigo.id}" class="gallery-counter">${idxAtivo + 1} / ${total}</span>
+          </div>
+          <div class="gallery-thumbs">
+            ${miniaturasHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function desenharEcra() {
+      // 1. Renderizar botões de escolha de Vendedor e Organização no topo
+      document.getElementById("botoes-vendedores").innerHTML = vendedores.map(v => `
+        <button
+          class="account-pill-btn ${vistaAtiva === 'vendedor' && vendedorAtivoId === v.id ? 'active' : ''}"
+          onclick="selecionarVendedor(${v.id})"
+        >
+          ${v.nome}
+        </button>
+      `).join("");
+
+      document.getElementById("botoes-ongs").innerHTML = ongs.map(o => {
+        const pendentesEstaOng = obterArtigosVisiveisParaOng(o.id).filter(a => a.estado === "pendente_ong").length;
+        const etiquetaPendente = pendentesEstaOng > 0 ? ` (${pendentesEstaOng})` : "";
+        return `
+          <button
+            class="account-pill-btn ${vistaAtiva === 'ong' && ongAtivaId === o.id ? 'active' : ''}"
+            onclick="selecionarOng(${o.id})"
+          >
+            ${o.nome}${etiquetaPendente}
+          </button>
+        `;
+      }).join("");
+
+      // 2. Atualizar os 3 contadores e o badge da ONG selecionada
+      const stats = obterContadores();
+      document.getElementById("stat-artigos").textContent = stats.artigos;
+      document.getElementById("stat-ongs").textContent = stats.ongs;
+      document.getElementById("stat-kg").textContent = stats.kgEvitados.toFixed(1);
+
+      const pendentesOngAtiva = obterArtigosVisiveisParaOng(ongAtivaId).filter(a => a.estado === "pendente_ong").length;
+      document.getElementById("pill-pendentes").textContent = pendentesOngAtiva;
+
+      // 3. Desenhar Vista do Vendedor Selecionado
+      const vendedorAtual = vendedores.find(v => v.id === vendedorAtivoId);
+      const meusArtigos = artigos.filter(a => a.vendedorId === vendedorAtivoId);
+
+      document.getElementById("cabecalho-vendedor").innerHTML = `
+        <span>Sessão iniciada: <strong>${vendedorAtual.nome}</strong> (${vendedorAtual.utilizador}) · ${vendedorAtual.localizacao}</span>
+        <a href="${vendedorAtual.contaUrl}" target="_blank" rel="noopener noreferrer">Ver perfil público</a>
+      `;
+
+      document.getElementById("filtro-mkt-todos").textContent = `Todos os meus artigos (${meusArtigos.length})`;
+
+      const listaFiltrada = meusArtigos.filter(a => {
+        if (filtroMkt === "parado") return a.estado === "parado";
+        if (filtroMkt === "doados") return a.estado === "pendente_ong" || a.estado === "aceite";
+        return true;
+      });
+
+      const grelha = document.getElementById("grelha-anuncios");
+      grelha.innerHTML = "";
+
+      if (listaFiltrada.length === 0) {
+        grelha.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            Nenhum artigo neste filtro para a conta de ${vendedorAtual.nome}.
+          </div>
+        `;
+      } else {
+        listaFiltrada.forEach(artigo => {
+          let pillTexto = `Publicado há ${artigo.diasPublicado} dias`;
+          let pillClasse = "";
+          let blocoInferior = "";
+
+          if (artigo.estado === "parado") {
+            pillTexto = `Parado há ${artigo.diasPublicado} dias`;
+            pillClasse = "parado";
+
+            const ongsDisponiveis = ongs.filter(o => !artigo.ongsRecusadas.includes(o.id));
+            const listaOpcoes = (ongsDisponiveis.length > 0 ? ongsDisponiveis : ongs)
+              .map(o => `<option value="${o.id}">${o.nome} (${o.zona})</option>`)
+              .join("");
+
+            const msgRecusa = artigo.ongsRecusadas.length > 0
+              ? `<div class="reflow-refused">Este artigo foi recusado anteriormente. Podes enviá-lo para outra ONG ou abrir a todas:</div>`
+              : "";
+
+            blocoInferior = `
+              <div class="reflow-notif">
+                <div class="reflow-notif-header">
+                  <span class="reflow-tag">Notificação ReFlow</span>
+                  <span class="reflow-notif-question">Queres doá-lo?</span>
+                </div>
+                <p class="reflow-notif-desc">
+                  Este anúncio está parado há ${artigo.diasPublicado} dias. Se não escolheres uma ONG, o pedido será apresentado a todas:
+                </p>
+                ${msgRecusa}
+                <div class="reflow-form">
+                  <select id="ong-select-${artigo.id}" aria-label="Escolher ONG (opcional)">
+                    <option value="">Qualquer ONG parceira (apresentar a todas)</option>
+                    ${listaOpcoes}
+                  </select>
+                  <button class="btn-emerald" style="width: 100%;" onclick="acaoDoar(${artigo.id})">
+                    Doar artigo
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (artigo.estado === "pendente_ong") {
+            pillTexto = "Aguarda ONG";
+            pillClasse = "pendente";
+
+            if (artigo.paraTodasOngs) {
+              const recusasInfo = artigo.ongsRecusadas.length > 0
+                ? ` (${artigo.ongsRecusadas.length} organização já recusou)`
+                : "";
+              blocoInferior = `
+                <div class="ad-state-box">
+                  Apresentado a <strong>todas as ONGs parceiras</strong>${recusasInfo}. A primeira a aceitar fica com a doação.
+                </div>
+              `;
+            } else {
+              const ong = ongs.find(o => o.id === artigo.ongId);
+              blocoInferior = `
+                <div class="ad-state-box">
+                  Enviado em exclusivo para <strong>${ong ? ong.nome : "ONG"}</strong>. Seleciona essa organização no topo para responder.
+                </div>
+              `;
+            }
+          } else if (artigo.estado === "aceite") {
+            const ong = ongs.find(o => o.id === artigo.ongId);
+            pillTexto = "Doado";
+            pillClasse = "aceite";
+            blocoInferior = `
+              <div class="ad-state-box">
+                Doação aceite por <strong>${ong ? ong.nome : "ONG"}</strong>.<br/>
+                Código de envio: <span class="code-chip">${artigo.codigoEnvio}</span>
+              </div>
+            `;
+          }
+
+          const badgeHtml = `<span class="ad-status-pill ${pillClasse}">${pillTexto}</span>`;
+          const galeriaHtml = construirHtmlGaleria(artigo, "vendedor", badgeHtml);
+
+          grelha.innerHTML += `
+            <article class="ad-card ${artigo.estado === "parado" ? "stalled" : ""}">
+              <div>
+                ${galeriaHtml}
+
+                <div class="ad-content">
+                  <div class="ad-price-row">
+                    <span class="ad-price">${artigo.preco}</span>
+                    <span class="ad-stats">${artigo.visualizacoes} vistas · ${artigo.gostos} favoritos</span>
+                  </div>
+                  <div class="ad-title">${artigo.titulo}</div>
+                  <p class="ad-desc">${artigo.descricao}</p>
+                  <div class="ad-meta-footer">
+                    <span>${artigo.marca} · Tam. ${artigo.tamanho}</span>
+                    <span>Peso est.: ${artigo.pesoKg} kg</span>
+                  </div>
+                </div>
+              </div>
+              ${blocoInferior}
+            </article>
+          `;
+        });
+      }
+
+      // 4. Desenhar Portal Privado da ONG Selecionada
+      const ongAtual = ongs.find(o => o.id === ongAtivaId);
+      document.getElementById("titulo-ong-ativa").textContent = ongAtual.nome;
+      document.getElementById("subtitulo-ong-ativa").textContent =
+        `${ongAtual.zona} · Área de atuação: ${ongAtual.foco}`;
+
+      const pedidosEstaOng = obterArtigosVisiveisParaOng(ongAtivaId);
+      const listaOng = document.getElementById("lista-ong");
+
+      if (pedidosEstaOng.length === 0) {
+        listaOng.innerHTML = `
+          <div class="empty-state">
+            A organização <strong>${ongAtual.nome}</strong> não tem pedidos de doação pendentes ou aceites.<br/>
+            As doações dirigidas em exclusivo a outras instituições não aparecem nesta conta.
+          </div>
+        `;
+        return;
+      }
+
+      listaOng.innerHTML = "";
+      pedidosEstaOng.forEach(artigo => {
+        const dono = vendedores.find(v => v.id === artigo.vendedorId);
+        const galeriaOngHtml = construirHtmlGaleria(artigo, "ong");
+
+        const etiquetaOrigem = artigo.paraTodasOngs
+          ? `<span class="broadcast-badge">Aberto a todas as ONGs — disponível para quem aceitar primeiro</span>`
+          : `<span class="broadcast-badge" style="background:#ecfdf5; color:#065f46;">Enviado diretamente para ${ongAtual.nome}</span>`;
+
+        const botoesOng = artigo.estado === "pendente_ong"
+          ? `
+            <div class="ong-actions">
+              <button class="btn-emerald" onclick="acaoRespostaOng(${artigo.id}, true)">Aceitar doação</button>
+              <button class="btn-reject" onclick="acaoRespostaOng(${artigo.id}, false)">Recusar doação</button>
+            </div>
+          `
+          : `
+            <div class="ong-actions">
+              <div class="ad-state-box" style="border: 1px solid var(--emerald-border); border-radius: 8px;">
+                <strong>Aceite por ${ongAtual.nome}</strong><br/>
+                Código de envio:<br/>
+                <span class="code-chip">${artigo.codigoEnvio}</span>
+              </div>
+            </div>
+          `;
+
+        listaOng.innerHTML += `
+          <article class="ong-item">
+            <div class="ong-gallery-card">
+              ${galeriaOngHtml}
+            </div>
+
+            <div class="ong-col">
+              <div>
+                ${etiquetaOrigem}
+                <div><strong style="font-size: 1rem;">${artigo.titulo}</strong></div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${artigo.descricao}</p>
+              </div>
+              <div class="ong-specs">
+                <span><strong>Categoria:</strong> ${artigo.categoria}</span>
+                <span><strong>Marca:</strong> ${artigo.marca}</span>
+                <span><strong>Tamanho:</strong> ${artigo.tamanho}</span>
+                <span><strong>Conservação:</strong> ${artigo.estadoConservacao}</span>
+                <span><strong>Peso estimado:</strong> ${artigo.pesoKg} kg</span>
+                <span><strong>Preço original:</strong> ${artigo.preco}</span>
+                <span><strong>Tempo parado:</strong> ${artigo.diasPublicado} dias</span>
+                <span><strong>Estatísticas:</strong> ${artigo.visualizacoes} vistas</span>
+              </div>
+            </div>
+
+            <div class="ong-col ong-col-seller">
+              <div class="info-banner-kicker">Informação do Vendedor</div>
+              <div class="ong-specs" style="grid-template-columns: 1fr;">
+                <span><strong>Nome:</strong> ${dono.nome}</span>
+                <span><strong>Conta:</strong> ${dono.utilizador}</span>
+                <span><strong>Localização:</strong> ${dono.localizacao}</span>
+                <span><strong>Reputação:</strong> ${dono.avaliacao}</span>
+                <span><strong>Perfil:</strong> <a href="${dono.contaUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--emerald-dark); font-weight: 600;">Abrir conta do vendedor</a></span>
+              </div>
+            </div>
+
+            ${botoesOng}
+          </article>
+        `;
+      });
+    }
+
+    function acaoAvancarTempo() {
+      simularPassagemTempo(30);
+      const meusParados = artigos.filter(a => a.vendedorId === vendedorAtivoId && a.estado === "parado").length;
+      const totalParados = artigos.filter(a => a.estado === "parado").length;
+      definirAviso(`Passaram 30 dias. Esta conta tem ${meusParados} anúncio(s) parado(s) com notificação ativa (${totalParados} no total do sistema).`);
+      desenharEcra();
+    }
+
+    function acaoDoar(artigoId) {
+      const sel = document.getElementById(`ong-select-${artigoId}`);
+      const valorEscolhido = sel ? sel.value : "";
+      const resultado = submeterDoacao(artigoId, valorEscolhido);
+
+      if (resultado) {
+        if (resultado.modo === "especifica") {
+          definirAviso(`Artigo enviado em exclusivo para ${resultado.ong.nome}. Seleciona essa organização no topo para aceitar ou recusar.`);
+        } else {
+          definirAviso("Artigo apresentado a todas as ONGs parceiras. Alterna entre as organizações no topo: a primeira a aceitar fica com a doação.");
+        }
+      }
+      desenharEcra();
+    }
+
+    function acaoRespostaOng(artigoId, aceitar) {
+      responderDoacaoOng(artigoId, aceitar, ongAtivaId);
+      const artigo = artigos.find(a => a.id === artigoId);
+      const ongAtual = ongs.find(o => o.id === ongAtivaId);
+
+      if (aceitar) {
+        definirAviso(`Doação aceite por ${ongAtual.nome}. Código de envio gerado: ${artigo.codigoEnvio}. O pedido deixou de estar disponível para outras ONGs.`);
+      } else {
+        definirAviso(`Doação recusada por ${ongAtual.nome}.`);
+      }
+      desenharEcra();
+    }
+
+    function acaoRepor() {
+      fecharLightbox();
+      reiniciarDemo();
+      vendedorAtivoId = 1;
+      ongAtivaId = 1;
+      filtroMkt = "todos";
+      fotoAtivaPorArtigo = {};
+      trocarVista("vendedor");
+      definirAviso("Demonstração reposta. Os 15 anúncios voltaram ao estado inicial.");
+    }
+
+    desenharEcra();
+  </script>
+</body>
+</html>
